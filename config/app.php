@@ -37,6 +37,23 @@ function rupiah(float|int|string $amount): string
 }
 
 /**
+ * Bangun URL WhatsApp wa.me dengan normalisasi awalan 62
+ */
+function wa_url(?string $number): ?string
+{
+    $digits = preg_replace('/\D+/', '', (string)$number);
+    if ($digits === '') {
+        return null;
+    }
+    if (str_starts_with($digits, '0')) {
+        $digits = '62' . substr($digits, 1);
+    } elseif (!str_starts_with($digits, '62')) {
+        $digits = '62' . $digits;
+    }
+    return 'https://wa.me/' . $digits;
+}
+
+/**
  * Format tanggal Indonesia sederhana
  */
 function tgl_indo(?string $date, bool $withTime = false): string

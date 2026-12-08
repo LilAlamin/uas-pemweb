@@ -50,4 +50,16 @@ document.addEventListener('DOMContentLoaded', function () {
         contactTypeSelect.addEventListener('change', syncContactType);
         syncContactType();
     }
+
+    // 5. Auto-hide flash/alert notification boxes after 4 seconds
+    document.querySelectorAll('.alert').forEach(function (alertEl) {
+        setTimeout(function () {
+            alertEl.style.transition = 'opacity 0.4s ease, transform 0.4s ease';
+            alertEl.style.opacity = '0';
+            alertEl.style.transform = 'translateY(-6px)';
+            setTimeout(function () {
+                alertEl.remove();
+            }, 400);
+        }, 4000);
+    });
 });

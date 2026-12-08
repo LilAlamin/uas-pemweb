@@ -240,6 +240,10 @@ if (isset($_GET['view'])) {
             </div>
         </div>
         <div class="actions-cell">
+            <?php $detailWaUrl = wa_url($viewContact['whatsapp'] ?: $viewContact['phone']); ?>
+            <?php if ($detailWaUrl): ?>
+                <a href="<?= e($detailWaUrl) ?>" target="_blank" rel="noopener" class="btn btn-sm btn-wa"><i class="bi bi-whatsapp"></i> Chat WA</a>
+            <?php endif; ?>
             <a href="leads.php?new_for=<?= (int)$viewContact['contact_id'] ?>" class="btn btn-sm btn-primary">+ Tambah Lead</a>
             <a href="contacts.php?edit=<?= (int)$viewContact['contact_id'] ?>" class="btn btn-sm btn-secondary">Edit</a>
             <a href="contacts.php" class="btn btn-sm btn-secondary">Tutup</a>
@@ -477,6 +481,10 @@ if (isset($_GET['view'])) {
                             <td><strong><?= (int)$c['total_leads'] ?></strong></td>
                             <td><?= e($c['sales_name'] ?: '-') ?></td>
                             <td class="actions-cell">
+                                <?php $rowWaUrl = wa_url($c['whatsapp'] ?: $c['phone']); ?>
+                                <?php if ($rowWaUrl): ?>
+                                    <a href="<?= e($rowWaUrl) ?>" target="_blank" rel="noopener" class="btn btn-sm btn-wa" title="Chat WhatsApp"><i class="bi bi-whatsapp"></i> Chat WA</a>
+                                <?php endif; ?>
                                 <a href="contacts.php?view=<?= (int)$c['contact_id'] ?>" class="btn btn-sm btn-secondary">Detail</a>
                                 <a href="contacts.php?edit=<?= (int)$c['contact_id'] ?>" class="btn btn-sm btn-secondary">Edit</a>
                                 <?php if (has_role(['Admin'])): ?>

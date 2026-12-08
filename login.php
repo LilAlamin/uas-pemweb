@@ -34,14 +34,20 @@ $flash = get_flash();
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Login - <?= e(APP_NAME) ?></title>
-    <link rel="stylesheet" href="assets/css/style.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="assets/css/style.css?v=<?= filemtime(__DIR__ . '/assets/css/style.css') ?>">
 </head>
 <body class="auth-body">
     <div class="auth-wrapper">
         <div class="auth-brand-panel">
-            <div class="brand-badge">CRM</div>
-            <h1>Mini CRM</h1>
-            <p class="auth-subtitle">Customer Relationship Management &mdash; Kelola Pelanggan, Prospek &amp; Penjualan</p>
+            <div class="auth-brand-top">
+                <img src="assets/img/k33-logo.png?v=<?= filemtime(__DIR__ . '/assets/img/k33-logo.png') ?>" alt="Logo PT K33 Distribusi" class="auth-logo-img">
+                <div>
+                    <h1 style="margin:0;font-size:1.45rem;">PT K33 Distribusi</h1>
+                    <div class="small" style="color:#93c5fd;">Mini CRM &bull; Sales &amp; Customer Hub</div>
+                </div>
+            </div>
+            <img src="assets/img/k33-hero.jpg?v=<?= filemtime(__DIR__ . '/assets/img/k33-hero.jpg') ?>" alt="Tim PT K33 Distribusi" class="auth-hero-thumb">
             <ul class="auth-highlights">
                 <li><strong>Multi-Role (Admin &amp; Sales):</strong> Hak akses terpisah untuk pengelola data master dan tim penjualan.</li>
                 <li><strong>Tanpa Redundansi Data:</strong> 1 Contact master (Prospect/Customer) terhubung ke banyak Leads &amp; Follow-ups.</li>
@@ -87,7 +93,7 @@ $flash = get_flash();
                     <label for="password">Password</label>
                     <input type="password" id="password" name="password" placeholder="Masukkan password" required>
                 </div>
-                <button type="submit" class="btn btn-primary btn-block">Masuk</button>
+                <button type="submit" class="btn btn-primary btn-block"><i class="bi bi-box-arrow-in-right"></i> Masuk</button>
             </form>
 
             <div class="auth-footer-links">
@@ -97,6 +103,7 @@ $flash = get_flash();
         </div>
     </div>
 
+    <script src="assets/js/app.js?v=<?= filemtime(__DIR__ . '/assets/js/app.js') ?>"></script>
     <script>
         document.querySelectorAll('.demo-chip').forEach(function (btn) {
             btn.addEventListener('click', function () {
