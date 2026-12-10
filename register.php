@@ -71,14 +71,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Registrasi Sales - <?= e(APP_NAME) ?></title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <link rel="stylesheet" href="assets/css/style.css?v=<?= filemtime(__DIR__ . '/assets/css/style.css') ?>">
 </head>
 <body class="auth-body">
     <div class="auth-wrapper auth-wrapper-compact">
         <div class="auth-form-panel">
             <div class="brand-inline">
-                <span class="brand-badge sm">CRM</span>
-                <span><?= e(APP_NAME) ?></span>
+                <img src="assets/img/k33-logo.png?v=<?= filemtime(__DIR__ . '/assets/img/k33-logo.png') ?>" alt="Logo PT K33 Distribusi" class="brand-logo-img" height="34">
+                <div>
+                    <div style="font-weight:800;color:#0f172a;line-height:1.1;">PT K33 Distribusi</div>
+                    <div class="small text-muted"><?= e(APP_NAME) ?> &bull; Sales Hub</div>
+                </div>
             </div>
             <h2>Registrasi Akun Sales</h2>
             <p class="text-muted">Buat akun Sales untuk mulai mengelola Contact, Lead, dan Follow-up.</p>
