@@ -64,6 +64,11 @@ $firstName = explode(' ', trim($user['full_name']))[0] ?: $user['full_name'];
             </a>
             <?php endif; ?>
 
+            <a href="profile.php" class="nav-link <?= $currentPage === 'profile.php' ? 'active' : '' ?>">
+                <i class="bi bi-person-circle"></i>
+                <span>Profil Saya</span>
+            </a>
+
             <a href="logout.php" class="nav-link nav-link-logout" onclick="return confirm('Keluar dari Mini CRM?')">
                 <i class="bi bi-box-arrow-right"></i>
                 <span>Logout</span>
@@ -101,13 +106,13 @@ $firstName = explode(' ', trim($user['full_name']))[0] ?: $user['full_name'];
                 <a href="leads.php" class="topbar-icon-btn" title="Kelola Leads">
                     <i class="bi bi-briefcase"></i>
                 </a>
-                <div class="topbar-profile">
+                <a href="profile.php" class="topbar-profile" title="Profil & Ganti Password" style="text-decoration:none;">
                     <div class="user-avatar"><?= e(strtoupper(substr($user['full_name'], 0, 1))) ?></div>
                     <div class="topbar-profile-meta">
                         <div class="topbar-profile-name">Hi, <?= e($firstName) ?> &#128075;</div>
                         <div class="topbar-profile-role"><?= e(role_label($user['role'])) ?></div>
                     </div>
-                </div>
+                </a>
             </div>
         </header>
 

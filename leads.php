@@ -166,6 +166,23 @@ if (in_array($priorityFilter, ['Low', 'Medium', 'High'], true)) {
     $params[] = $priorityFilter;
 }
 
+// Pengaturan Pagination (10 data per halaman)
+$perPage = 10;
+$page = max(1, (int)($_GET['page'] ?? 1));
+
+$countSql = 'SELECT COUNT(*) FROM leads l JOIN contacts c ON c.contact_id = l.contact_id';
+if ($where) {
+    $countSql .= ' WHERE ' . implode(' AND ', $where);
+}
+$countStmt = $pdo->prepare($countSql);
+$countStmt->execute($params);
+$totalRows = (int)$countStmt->fetchColumn();
+$totalPages = max(1, (int)ceil($totalRows / $perPage));
+if ($page > $totalPages) {
+    $page = $totalPages;
+}
+$offset = ($page - 1) * $perPage;
+
 $sql = 'SELECT l.*, c.contact_code, c.company_name, c.contact_person, c.lifecycle_status, u.full_name AS sales_name,
                (SELECT COUNT(*) FROM followups f WHERE f.lead_id = l.lead_id) AS total_followups
         FROM leads l
@@ -174,11 +191,18 @@ $sql = 'SELECT l.*, c.contact_code, c.company_name, c.contact_person, c.lifecycl
 if ($where) {
     $sql .= ' WHERE ' . implode(' AND ', $where);
 }
-$sql .= ' ORDER BY l.created_at DESC';
+$sql .= " ORDER BY l.created_at DESC LIMIT {$perPage} OFFSET {$offset}";
 
 $stmt = $pdo->prepare($sql);
 $stmt->execute($params);
 $leads = $stmt->fetchAll();
+
+// Parameter filter untuk menjaga link Prev/Next
+$filterQuery = array_filter([
+    'q'               => $q,
+    'pipeline_status' => $statusFilter,
+    'priority'        => $priorityFilter,
+], fn($v) => $v !== '');
 
 // Pre-select contact if coming from contacts.php?view=...
 $prefillContactId = (int)($_GET['new_for'] ?? 0);
@@ -449,7 +473,7 @@ if (isset($_GET['view'])) {
 <!-- Tabel Daftar Leads -->
 <div class="card">
     <div class="card-header">
-        <h3>Daftar Leads (<?= count($leads) ?>)</h3>
+        <h3>Daftar Leads (<?= $totalRows ?>)</h3>
         <span class="text-muted small">Peluang penjualan terhubung ke master Contacts</span>
     </div>
     <div class="table-responsive">
@@ -507,6 +531,27 @@ if (isset($_GET['view'])) {
             </tbody>
         </table>
     </div>
+
+    <?php if ($totalPages > 1): ?>
+    <div class="pagination-bar">
+        <div class="text-muted small">
+            Halaman <strong><?= $page ?></strong> dari <strong><?= $totalPages ?></strong> (Total <?= $totalRows ?> data)
+        </div>
+        <div class="pagination-actions">
+            <?php if ($page > 1): ?>
+                <a href="leads.php?<?= e(http_build_query(array_merge($filterQuery, ['page' => $page - 1]))) ?>" class="btn btn-sm btn-secondary">&laquo; Prev</a>
+            <?php else: ?>
+                <span class="btn btn-sm btn-secondary disabled">&laquo; Prev</span>
+            <?php endif; ?>
+
+            <?php if ($page < $totalPages): ?>
+                <a href="leads.php?<?= e(http_build_query(array_merge($filterQuery, ['page' => $page + 1]))) ?>" class="btn btn-sm btn-secondary">Next &raquo;</a>
+            <?php else: ?>
+                <span class="btn btn-sm btn-secondary disabled">Next &raquo;</span>
+            <?php endif; ?>
+        </div>
+    </div>
+    <?php endif; ?>
 </div>
 
 <?php require_once __DIR__ . '/includes/footer.php'; ?>

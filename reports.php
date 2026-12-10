@@ -111,7 +111,17 @@ $fuStmt->execute($fuParams);
 $channelSummary = $fuStmt->fetchAll();
 ?>
 
-<div class="card">
+<!-- Kop Laporan khusus saat dicetak / simpan PDF -->
+<div class="print-header">
+    <h2>PT K33 Distribusi &mdash; Laporan Penjualan &amp; Follow-up</h2>
+    <div class="print-meta">
+        Periode: <strong><?= e(tgl_indo($startDate)) ?> &ndash; <?= e(tgl_indo($endDate)) ?></strong>
+        &bull; Tahap: <strong><?= e($statusFilter !== '' ? $statusFilter : 'Semua Tahap') ?></strong>
+        &bull; Dicetak pada: <?= e(date('d M Y, H:i')) ?> WIB
+    </div>
+</div>
+
+<div class="card no-print">
     <form method="GET" action="reports.php" class="filter-bar">
         <div class="form-group">
             <label class="small">Dari Tanggal</label>
@@ -146,6 +156,7 @@ $channelSummary = $fuStmt->fetchAll();
             <div class="actions-cell">
                 <button type="submit" class="btn btn-primary">Terapkan</button>
                 <a href="reports.php?start_date=<?= urlencode($startDate) ?>&end_date=<?= urlencode($endDate) ?>&pipeline_status=<?= urlencode($statusFilter) ?>&sales_id=<?= (int)$salesFilter ?>&export=csv" class="btn btn-secondary">Export CSV</a>
+                <button type="button" class="btn btn-secondary" onclick="window.print()"><i class="bi bi-printer"></i> Cetak Laporan</button>
             </div>
         </div>
     </form>

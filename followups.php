@@ -117,6 +117,27 @@ if ($scheduleFilter === 'upcoming') {
     $where[] = "f.next_followup_at IS NOT NULL AND f.next_followup_at < NOW() AND l.pipeline_status NOT IN ('Won', 'Lost')";
 }
 
+// Pengaturan Pagination (10 data per halaman)
+$perPage = 10;
+$page = max(1, (int)($_GET['page'] ?? 1));
+
+$countSql = 'SELECT COUNT(*)
+             FROM followups f
+             JOIN leads l ON l.lead_id = f.lead_id
+             JOIN contacts c ON c.contact_id = l.contact_id
+             JOIN users u ON u.user_id = f.created_by';
+if ($where) {
+    $countSql .= ' WHERE ' . implode(' AND ', $where);
+}
+$countStmt = $pdo->prepare($countSql);
+$countStmt->execute($params);
+$totalRows = (int)$countStmt->fetchColumn();
+$totalPages = max(1, (int)ceil($totalRows / $perPage));
+if ($page > $totalPages) {
+    $page = $totalPages;
+}
+$offset = ($page - 1) * $perPage;
+
 $sql = 'SELECT f.*, l.lead_code, l.lead_title, l.pipeline_status,
                c.company_name, c.contact_person, u.full_name AS creator_name
         FROM followups f
@@ -126,11 +147,17 @@ $sql = 'SELECT f.*, l.lead_code, l.lead_title, l.pipeline_status,
 if ($where) {
     $sql .= ' WHERE ' . implode(' AND ', $where);
 }
-$sql .= ' ORDER BY f.activity_datetime DESC';
+$sql .= " ORDER BY f.activity_datetime DESC LIMIT {$perPage} OFFSET {$offset}";
 
 $stmt = $pdo->prepare($sql);
 $stmt->execute($params);
 $followups = $stmt->fetchAll();
+
+// Parameter filter untuk menjaga link Prev/Next
+$filterQuery = array_filter([
+    'channel'  => $channelFilter,
+    'schedule' => $scheduleFilter,
+], fn($v) => $v !== '');
 ?>
 
 <div class="page-toolbar">
@@ -221,7 +248,7 @@ $followups = $stmt->fetchAll();
 <!-- Tabel Riwayat Follow-up -->
 <div class="card">
     <div class="card-header">
-        <h3>Riwayat Aktivitas Follow-up (<?= count($followups) ?>)</h3>
+        <h3>Riwayat Aktivitas Follow-up (<?= $totalRows ?>)</h3>
         <span class="text-muted small">Mencatat komunikasi Phone, WhatsApp, Email, dan Meeting</span>
     </div>
     <div class="table-responsive">
@@ -284,6 +311,27 @@ $followups = $stmt->fetchAll();
             </tbody>
         </table>
     </div>
+
+    <?php if ($totalPages > 1): ?>
+    <div class="pagination-bar">
+        <div class="text-muted small">
+            Halaman <strong><?= $page ?></strong> dari <strong><?= $totalPages ?></strong> (Total <?= $totalRows ?> data)
+        </div>
+        <div class="pagination-actions">
+            <?php if ($page > 1): ?>
+                <a href="followups.php?<?= e(http_build_query(array_merge($filterQuery, ['page' => $page - 1]))) ?>" class="btn btn-sm btn-secondary">&laquo; Prev</a>
+            <?php else: ?>
+                <span class="btn btn-sm btn-secondary disabled">&laquo; Prev</span>
+            <?php endif; ?>
+
+            <?php if ($page < $totalPages): ?>
+                <a href="followups.php?<?= e(http_build_query(array_merge($filterQuery, ['page' => $page + 1]))) ?>" class="btn btn-sm btn-secondary">Next &raquo;</a>
+            <?php else: ?>
+                <span class="btn btn-sm btn-secondary disabled">Next &raquo;</span>
+            <?php endif; ?>
+        </div>
+    </div>
+    <?php endif; ?>
 </div>
 
 <?php require_once __DIR__ . '/includes/footer.php'; ?>

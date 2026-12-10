@@ -41,6 +41,25 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             redirect('contacts.php');
         }
 
+        // Cek duplikat No. Telepon & Email agar tidak ada data dobel
+        $contactId = $action === 'update' ? (int)($_POST['contact_id'] ?? 0) : 0;
+
+        $cekPhone = $pdo->prepare('SELECT contact_id FROM contacts WHERE phone = ? AND contact_id != ? LIMIT 1');
+        $cekPhone->execute([$phone, $contactId]);
+        if ($cekPhone->fetch()) {
+            set_flash('danger', "Gagal menyimpan: No. Telepon ({$phone}) sudah terdaftar.");
+            redirect($action === 'update' ? 'contacts.php?edit=' . $contactId : 'contacts.php');
+        }
+
+        if ($email !== '') {
+            $cekEmail = $pdo->prepare('SELECT contact_id FROM contacts WHERE email = ? AND contact_id != ? LIMIT 1');
+            $cekEmail->execute([$email, $contactId]);
+            if ($cekEmail->fetch()) {
+                set_flash('danger', "Gagal menyimpan: Email ({$email}) sudah terdaftar.");
+                redirect($action === 'update' ? 'contacts.php?edit=' . $contactId : 'contacts.php');
+            }
+        }
+
         if ($action === 'create') {
             $contactCode = generate_code('CNT', $pdo, 'contacts', 'contact_code');
             $stmt = $pdo->prepare(
@@ -152,6 +171,23 @@ if (in_array($typeFilter, ['Individual', 'Company'], true)) {
     $params[] = $typeFilter;
 }
 
+// Pengaturan Pagination (10 data per halaman)
+$perPage = 10;
+$page = max(1, (int)($_GET['page'] ?? 1));
+
+$countSql = 'SELECT COUNT(*) FROM contacts c';
+if ($where) {
+    $countSql .= ' WHERE ' . implode(' AND ', $where);
+}
+$countStmt = $pdo->prepare($countSql);
+$countStmt->execute($params);
+$totalRows = (int)$countStmt->fetchColumn();
+$totalPages = max(1, (int)ceil($totalRows / $perPage));
+if ($page > $totalPages) {
+    $page = $totalPages;
+}
+$offset = ($page - 1) * $perPage;
+
 $sql = 'SELECT c.*, u.full_name AS sales_name,
                (SELECT COUNT(*) FROM leads l WHERE l.contact_id = c.contact_id) AS total_leads
         FROM contacts c
@@ -159,11 +195,18 @@ $sql = 'SELECT c.*, u.full_name AS sales_name,
 if ($where) {
     $sql .= ' WHERE ' . implode(' AND ', $where);
 }
-$sql .= ' ORDER BY c.created_at DESC';
+$sql .= " ORDER BY c.created_at DESC LIMIT {$perPage} OFFSET {$offset}";
 
 $stmt = $pdo->prepare($sql);
 $stmt->execute($params);
 $contacts = $stmt->fetchAll();
+
+// Parameter filter untuk menjaga link Prev/Next
+$filterQuery = array_filter([
+    'q'                => $q,
+    'lifecycle_status' => $statusFilter,
+    'contact_type'     => $typeFilter,
+], fn($v) => $v !== '');
 
 // Edit Contact
 $editContact = null;
@@ -434,7 +477,7 @@ if (isset($_GET['view'])) {
 <!-- Tabel Daftar Contacts -->
 <div class="card">
     <div class="card-header">
-        <h3>Daftar Contacts (<?= count($contacts) ?>)</h3>
+        <h3>Daftar Contacts (<?= $totalRows ?>)</h3>
         <span class="text-muted small">Data master Prospect &amp; Customer (tanpa duplikasi)</span>
     </div>
     <div class="table-responsive">
@@ -502,6 +545,27 @@ if (isset($_GET['view'])) {
             </tbody>
         </table>
     </div>
+
+    <?php if ($totalPages > 1): ?>
+    <div class="pagination-bar">
+        <div class="text-muted small">
+            Halaman <strong><?= $page ?></strong> dari <strong><?= $totalPages ?></strong> (Total <?= $totalRows ?> data)
+        </div>
+        <div class="pagination-actions">
+            <?php if ($page > 1): ?>
+                <a href="contacts.php?<?= e(http_build_query(array_merge($filterQuery, ['page' => $page - 1]))) ?>" class="btn btn-sm btn-secondary">&laquo; Prev</a>
+            <?php else: ?>
+                <span class="btn btn-sm btn-secondary disabled">&laquo; Prev</span>
+            <?php endif; ?>
+
+            <?php if ($page < $totalPages): ?>
+                <a href="contacts.php?<?= e(http_build_query(array_merge($filterQuery, ['page' => $page + 1]))) ?>" class="btn btn-sm btn-secondary">Next &raquo;</a>
+            <?php else: ?>
+                <span class="btn btn-sm btn-secondary disabled">Next &raquo;</span>
+            <?php endif; ?>
+        </div>
+    </div>
+    <?php endif; ?>
 </div>
 
 <?php require_once __DIR__ . '/includes/footer.php'; ?>
