@@ -327,15 +327,17 @@ code {
 
 .input-icon-wrap > i {
     position: absolute;
-    left: 12px;
+    left: 13px;
     color: var(--muted);
     font-size: 1rem;
     pointer-events: none;
+    z-index: 1;
 }
 
-.input-icon-wrap input {
-    padding-left: 36px;
-    padding-right: 38px;
+.input-icon-wrap input[type="text"],
+.input-icon-wrap input[type="email"],
+.input-icon-wrap input[type="password"] {
+    padding: 9px 40px 9px 38px;
     height: 42px;
 }
 
